@@ -72,16 +72,27 @@ CFE/
 
 ## Проверка
 
-```powershell
-# 1) связь + какая база
-pwsh ~/.claude/skills/1c-query/scripts/query-1c.ps1 -Ping
+В `scripts/` два равнозначных хелпера: `query-1c.py` (Python 3, кроссплатформенный, без
+зависимостей) и `query-1c.ps1` (PowerShell). Оба читают `config.json` и печатают одинаковый JSON.
 
-# 2) тестовый запрос (Справочник.Валюты есть и в ERP, и в БУХ)
-pwsh ~/.claude/skills/1c-query/scripts/query-1c.ps1 "ВЫБРАТЬ ПЕРВЫЕ 5 Ссылка, Наименование ИЗ Справочник.Валюты"
+**Python (Windows / macOS / Linux):**
+```bash
+python3 scripts/query-1c.py --ping
+python3 scripts/query-1c.py "ВЫБРАТЬ ПЕРВЫЕ 5 Ссылка, Наименование ИЗ Справочник.Валюты"
 ```
 
-Ожидаемо: `-Ping` вернёт `status: ok` с именем/версией конфигурации; запрос вернёт
+**PowerShell (Windows, либо macOS/Linux с установленным pwsh):**
+```powershell
+pwsh scripts/query-1c.ps1 -Ping
+pwsh scripts/query-1c.ps1 "ВЫБРАТЬ ПЕРВЫЕ 5 Ссылка, Наименование ИЗ Справочник.Валюты"
+```
+
+Ожидаемо: ping вернёт `status: ok` с именем/версией конфигурации; запрос вернёт
 `columns`, `rows`, `rowCount`, `limited`.
+
+> **macOS / Linux:** сервер и HTTP-сервис от ОС клиента не зависят. Скопируй каталог
+> `skill/1c-query` в `~/.claude/skills/`, создай рядом `config.json` из `config.example.json`
+> и пользуйся хелпером `query-1c.py`. PowerShell для этого ставить не нужно.
 
 ## Безопасность
 
