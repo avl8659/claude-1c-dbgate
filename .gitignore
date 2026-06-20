@@ -1,0 +1,6 @@
+# Local Claude settings / permissions
+.claude/
+
+# Real connection config with secrets (use config.example.json as template)
+config.json
+**/config.json

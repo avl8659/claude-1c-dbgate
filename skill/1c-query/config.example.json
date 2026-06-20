@@ -1,0 +1,6 @@
+{
+  "baseUrl": "http://<host>/<publication>/hs/claude",
+  "authToken": "REPLACE_WITH_YOUR_TOKEN",
+  "user": "<1C_user>",
+  "password": "<1C_password>"
+}
