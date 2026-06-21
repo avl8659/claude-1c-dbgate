@@ -51,12 +51,25 @@ if (-not $ConfigPath) {
     $ConfigPath = Join-Path $root '..\config.json'
 }
 
+$configHint = @"
+Заполните config.json (шаблон config.example.json). Нужные поля:
+  baseUrl    http://<host>/<publication>/hs/claude  (хост/IP сервера + имя публикации)
+  authToken  X-Auth-Token; должен совпадать с ОжидаемыйТокен() в модуле расширения
+  user       пользователь 1С (HTTP Basic-авторизация)
+  password   пароль 1С
+"@
+
 if (-not (Test-Path $ConfigPath)) {
-    Write-Error "Не найден config.json по пути '$ConfigPath'. Заполните baseUrl/authToken/user/password."
+    Write-Error "Не найден config.json по пути '$ConfigPath'.`n$configHint"
     exit 1
 }
 
 $cfg = Get-Content -Raw -Path $ConfigPath | ConvertFrom-Json
+$blob = $cfg | ConvertTo-Json -Compress
+if ($blob -match '<' -or $blob -match 'REPLACE_WITH') {
+    Write-Error "config.json '$ConfigPath' содержит плейсхолдеры — подключение не настроено.`n$configHint"
+    exit 1
+}
 $baseUrl = $cfg.baseUrl.TrimEnd('/')
 
 $headers = @{ 'X-Auth-Token' = $cfg.authToken }

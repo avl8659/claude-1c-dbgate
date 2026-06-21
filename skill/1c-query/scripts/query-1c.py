@@ -22,14 +22,27 @@ import urllib.error
 import urllib.request
 
 
+CONFIG_HINT = (
+    "Fill config.json (copy config.example.json). Required fields:\n"
+    "  baseUrl    http://<host>/<publication>/hs/claude  (server host/IP + publication name)\n"
+    "  authToken  X-Auth-Token; must match ОжидаемыйТокен() in the extension module\n"
+    "  user       1C user (HTTP Basic auth)\n"
+    "  password   1C password"
+)
+
+
 def load_config(path):
     if not os.path.exists(path):
-        sys.exit(
-            "config.json not found at %s.\n"
-            "Copy config.example.json to config.json and fill it in." % path
-        )
+        sys.exit("config.json not found at %s.\n%s" % (path, CONFIG_HINT))
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        cfg = json.load(f)
+    blob = json.dumps(cfg, ensure_ascii=False)
+    if "<" in blob or "REPLACE_WITH" in blob:
+        sys.exit(
+            "config.json at %s still has placeholders — connection is not configured.\n%s"
+            % (path, CONFIG_HINT)
+        )
+    return cfg
 
 
 def call(cfg, endpoint, payload=None):
